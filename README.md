@@ -239,8 +239,7 @@ To update your application:
 3. Upload the new build files to your hosting, replacing the old files
 
 
-### Automated deployment (.env  > main tag > GHCR > VPS): 
+### Automated deployment: 
+This repository is configured for automatic deployment to the VPS.  
 > [!WARNING]
-> When adding or modifying env variables, you must update the [Actions secrets and variables WeFriiendsFront repository](https://github.com/WeFriiends/WeFriiendsFront/settings/secrets/actions) before merging to main.
-
-[More about automated deployment](https://github.com/WeFriiends/DockerCompose#3-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%BA%D1%88%D0%B5%D0%BD%D0%B0-%D0%B0%D0%B2%D1%82%D0%BE-%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9)
+> If you add or modify environment variables, make sure to update them in all required places by following [THIS GUIDE](<https://github.com/WeFriiends/DockerCompose#frontend-wefriiendsfront>) before pushing changes to `main`.
