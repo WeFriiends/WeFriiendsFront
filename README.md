@@ -237,3 +237,9 @@ To update your application:
 1. Make changes to your code locally
 2. Run `npm run build` to create a new build
 3. Upload the new build files to your hosting, replacing the old files
+
+
+### Automated deployment: 
+This repository is configured for automatic deployment to the VPS.  
+> [!WARNING]
+> If you add or modify environment variables, make sure to update them in all required places by following [THIS GUIDE](<https://github.com/WeFriiends/DockerCompose#frontend-wefriiendsfront>) before pushing changes to `main`.
