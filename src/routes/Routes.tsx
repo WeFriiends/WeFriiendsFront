@@ -71,7 +71,7 @@ const routes: RouteObject[] = [
         element: <Swipes />,
       },
       {
-        path: APP_ROUTES.messages,
+        path: APP_ROUTES.messagesChat,
         element: <Messages />,
       },
       {

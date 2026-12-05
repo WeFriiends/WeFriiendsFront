@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { db } from '../services/firebase'
-import { useConversationsStore } from './conversationsStore'
 import {
   collection,
   addDoc,
@@ -41,11 +40,9 @@ interface ChatState {
   subscriptions: Record<string, () => void>
   // store document subscriptions separately
   conversationSubscriptions: Record<string, () => void>
-  // Selected chat ID for decoupled components
-  selectedChatId: string | null
   selectedProfile: UserProfileDataShort | null
-  setSelectedChatId: (chatId: string | null) => void
   openConversation: (otherUserId: string, conversationRef: string) => void
+  closeChat: () => void
   setSelectedProfile: (profile: UserProfileDataShort | null) => void
   subscribeToMessages: (conversationId: string) => void
   loadOlderMessages: () => void
@@ -101,33 +98,15 @@ export const useChatStore = create<ChatState>()(
         paginationCursor: {},
         subscriptions: {},
         conversationSubscriptions: {},
-        selectedChatId: null,
         selectedProfile: null,
 
-        setSelectedChatId: (chatId) => {
-          set({ selectedChatId: chatId, selectedProfile: null })
-
-          // If we have a chat ID, update currentChat and subscribe to messages for that conversation
-          if (chatId) {
-            const { conversations } = useConversationsStore.getState()
-            const conversation = conversations.find(
-              (conv) => conv.id === chatId
-            )
-            if (conversation && conversation.conversationRef) {
-              activateConversation(chatId, conversation.conversationRef)
-            }
-            // Not found yet (e.g. brand new chat) — use openConversation() instead.
-          } else {
-            // If we don't have a chat ID, clear the currentChat
-            set({ currentChat: null })
-          }
+        openConversation: (otherUserId, conversationRef) => {
+          set({ selectedProfile: null })
+          activateConversation(otherUserId, conversationRef)
         },
 
-        // Like setSelectedChatId, but skips the conversations-list lookup —
-        // use for a chat that was just created, to avoid racing its sync.
-        openConversation: (otherUserId, conversationRef) => {
-          set({ selectedChatId: otherUserId, selectedProfile: null })
-          activateConversation(otherUserId, conversationRef)
+        closeChat: () => {
+          set({ currentChat: null, selectedProfile: null })
         },
 
         refreshMessages: async (conversationId) => {
