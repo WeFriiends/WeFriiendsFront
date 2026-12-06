@@ -31,12 +31,11 @@ interface FirestoreMessage {
 
 interface ChatState {
   currentChat: Chat | null
-  // messagesCache: Record<string, Chat>
   messagesCache: Record<string, Chat | undefined>
   loading: boolean
   isMessageSending: boolean
   paginationCursor: Record<string, DocumentSnapshot | null>
-  // Map of conversati on IDs to unsubscribe functions
+  // Map of conversation IDs to unsubscribe functions
   subscriptions: Record<string, () => void>
   // store document subscriptions separately
   conversationSubscriptions: Record<string, () => void>
