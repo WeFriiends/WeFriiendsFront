@@ -30,7 +30,6 @@ export default function MessagesPage() {
   const selectedProfile = useChatStore((state) => state.selectedProfile)
   const currentChat = useChatStore((state) => state.currentChat)
   const conversations = useConversationsStore((state) => state.conversations)
-  const loading = useConversationsStore((state) => state.loading)
   const isConversationsLoaded = useConversationsStore(
     (state) => state.lastFetched !== null
   )
@@ -108,6 +107,8 @@ export default function MessagesPage() {
       </Box>
       <Box className={classes.twoColumnLayoutColRight}>
         <Box className={classes.stickyRightCol}>
+          {isChatOpening && <Loader />}
+
           {isMdUp ? (
             // DESKTOP
             <>
@@ -126,7 +127,6 @@ export default function MessagesPage() {
             // MOBILE
             <>
               {selectedChat && <ChatContainer chat={selectedChat} />}
-              {isChatOpening && <Loader />}
 
               <MobileProfileDrawer
                 open={!!selectedProfile}
@@ -142,9 +142,9 @@ export default function MessagesPage() {
             </>
           )}
 
-          {!selectedChat && isMdUp && (
+          {!chatId && isMdUp && (
             <Box>
-              {conversations.length === 0 && !loading ? (
+              {conversations.length === 0 && isConversationsLoaded ? (
                 <SwipesWithFilters />
               ) : (
                 <StartChatting ctaText="Select a chat and start chatting!" />

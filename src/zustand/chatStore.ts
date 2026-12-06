@@ -55,6 +55,8 @@ interface ChatState {
 }
 
 const MESSAGES_PER_PAGE = 10
+// Subscriptions still awaiting Firestore setup; blocks parallel duplicates
+const pendingSubscriptions = new Set<string>()
 
 export const useChatStore = create<ChatState>()(
   devtools(
@@ -182,165 +184,173 @@ export const useChatStore = create<ChatState>()(
         subscribeToMessages: async (conversationId) => {
           const { conversationSubscriptions } = get()
 
-          if (conversationSubscriptions[conversationId]) {
+          if (
+            conversationSubscriptions[conversationId] ||
+            pendingSubscriptions.has(conversationId)
+          ) {
             return
           }
 
-          const conversationRef = doc(db, 'conversations', conversationId)
+          pendingSubscriptions.add(conversationId)
+          try {
+            const conversationRef = doc(db, 'conversations', conversationId)
 
-          // Получаем участников чата один раз до подписки
-          let participants: string[] = []
-          const conversationDoc = await getDoc(conversationRef)
-          if (conversationDoc.exists()) {
-            participants = conversationDoc.data().participants || []
-          } else {
-            // const cachedChat = get().messagesCache[conversationId]
-            const { messagesCache } = get()
-            const cachedChat = messagesCache[conversationId]
-            if (cachedChat) {
-              // eslint-disable-next-line prefer-destructuring
-              participants = cachedChat.participants
+            // Получаем участников чата один раз до подписки
+            let participants: string[] = []
+            const conversationDoc = await getDoc(conversationRef)
+            if (conversationDoc.exists()) {
+              participants = conversationDoc.data().participants || []
+            } else {
+              // const cachedChat = get().messagesCache[conversationId]
+              const { messagesCache } = get()
+              const cachedChat = messagesCache[conversationId]
+              if (cachedChat) {
+                // eslint-disable-next-line prefer-destructuring
+                participants = cachedChat.participants
+              }
             }
-          }
 
-          // Отслеживаем удаление чата
-          const unsubscribeConversation = onSnapshot(
-            conversationRef,
-            (docSnapshot) => {
-              if (!docSnapshot.exists()) {
-                const state = get()
+            // Отслеживаем удаление чата
+            const unsubscribeConversation = onSnapshot(
+              conversationRef,
+              (docSnapshot) => {
+                if (!docSnapshot.exists()) {
+                  const state = get()
 
-                if (state.subscriptions[conversationId]) {
-                  state.subscriptions[conversationId]()
-                }
-
-                set((state) => {
-                  const newSubscriptions = { ...state.subscriptions }
-                  delete newSubscriptions[conversationId]
-
-                  const newConversationSubscriptions = {
-                    ...state.conversationSubscriptions,
+                  if (state.subscriptions[conversationId]) {
+                    state.subscriptions[conversationId]()
                   }
-                  delete newConversationSubscriptions[conversationId]
 
-                  const newMessagesCache = { ...state.messagesCache }
-                  delete newMessagesCache[conversationId]
+                  set((state) => {
+                    const newSubscriptions = { ...state.subscriptions }
+                    delete newSubscriptions[conversationId]
 
-                  const newPaginationCursor = { ...state.paginationCursor }
-                  delete newPaginationCursor[conversationId]
+                    const newConversationSubscriptions = {
+                      ...state.conversationSubscriptions,
+                    }
+                    delete newConversationSubscriptions[conversationId]
 
-                  return {
-                    subscriptions: newSubscriptions,
-                    conversationSubscriptions: newConversationSubscriptions,
-                    messagesCache: newMessagesCache,
-                    paginationCursor: newPaginationCursor,
+                    const newMessagesCache = { ...state.messagesCache }
+                    delete newMessagesCache[conversationId]
+
+                    const newPaginationCursor = { ...state.paginationCursor }
+                    delete newPaginationCursor[conversationId]
+
+                    return {
+                      subscriptions: newSubscriptions,
+                      conversationSubscriptions: newConversationSubscriptions,
+                      messagesCache: newMessagesCache,
+                      paginationCursor: newPaginationCursor,
+                      currentChat:
+                        state.currentChat?.chatId === conversationId
+                          ? null
+                          : state.currentChat,
+                    }
+                  })
+                }
+              }
+            )
+
+            set((state) => ({
+              conversationSubscriptions: {
+                ...state.conversationSubscriptions,
+                [conversationId]: unsubscribeConversation,
+              },
+            }))
+
+            // Подписываемся на последние 10 сообщений
+            const messagesRef = collection(
+              db,
+              'conversations',
+              conversationId,
+              'messages'
+            )
+            const messagesQuery = query(
+              messagesRef,
+              orderBy('createdAt', 'desc'), //сортировка от новых к старым
+              limit(MESSAGES_PER_PAGE)
+            )
+
+            // Устанавливаем курсор для пагинации:
+            // он будет указывать на самое старое сообщение из загруженных
+            const initialSnapshot = await getDocs(messagesQuery)
+            const lastVisible =
+              initialSnapshot.docs[initialSnapshot.docs.length - 1] || null
+
+            set((state) => ({
+              paginationCursor: {
+                ...state.paginationCursor,
+                [conversationId]: lastVisible,
+              },
+            }))
+
+            const unsubscribeSnapshot = onSnapshot(
+              messagesQuery,
+              { includeMetadataChanges: false },
+              (querySnapshot) => {
+                try {
+                  const incomingMessages = querySnapshot.docs.map((doc) =>
+                    mapFirestoreDocToMessage(doc)
+                  )
+
+                  // Сортируем по возрастанию времени (старые сверху)
+                  incomingMessages.sort(
+                    (a, b) =>
+                      new Date(a.timestamp).getTime() -
+                      new Date(b.timestamp).getTime()
+                  )
+
+                  const existingMessages =
+                    get().messagesCache[conversationId]?.messages || []
+                  const messageMap = new Map(
+                    existingMessages.map((msg) => [msg.messageId, msg])
+                  )
+
+                  incomingMessages.forEach((msg) => {
+                    messageMap.set(msg.messageId, msg)
+                  })
+
+                  const allMessages = Array.from(messageMap.values())
+
+                  const chat: Chat = {
+                    chatId: conversationId,
+                    participants,
+                    messages: allMessages,
+                  }
+
+                  set((state) => ({
+                    messagesCache: {
+                      ...state.messagesCache,
+                      [conversationId]: chat,
+                    },
                     currentChat:
                       state.currentChat?.chatId === conversationId
-                        ? null
+                        ? { ...chat, messages: [...allMessages] }
                         : state.currentChat,
-                  }
-                })
-              }
-            }
-          )
-
-          set((state) => ({
-            conversationSubscriptions: {
-              ...state.conversationSubscriptions,
-              [conversationId]: unsubscribeConversation,
-            },
-          }))
-
-          // Подписываемся на последние 10 сообщений
-          const messagesRef = collection(
-            db,
-            'conversations',
-            conversationId,
-            'messages'
-          )
-          const messagesQuery = query(
-            messagesRef,
-            orderBy('createdAt', 'desc'), //сортировка от новых к старым
-            limit(MESSAGES_PER_PAGE)
-          )
-
-          // Устанавливаем курсор для пагинации:
-          // он будет указывать на самое старое сообщение из загруженных
-          const initialSnapshot = await getDocs(messagesQuery)
-          const lastVisible =
-            initialSnapshot.docs[initialSnapshot.docs.length - 1] || null
-
-          set((state) => ({
-            paginationCursor: {
-              ...state.paginationCursor,
-              [conversationId]: lastVisible,
-            },
-          }))
-
-          const unsubscribeSnapshot = onSnapshot(
-            messagesQuery,
-            { includeMetadataChanges: false },
-            (querySnapshot) => {
-              try {
-                const incomingMessages = querySnapshot.docs.map((doc) =>
-                  mapFirestoreDocToMessage(doc)
-                )
-
-                // Сортируем по возрастанию времени (старые сверху)
-                incomingMessages.sort(
-                  (a, b) =>
-                    new Date(a.timestamp).getTime() -
-                    new Date(b.timestamp).getTime()
-                )
-
-                const existingMessages =
-                  get().messagesCache[conversationId]?.messages || []
-                const messageMap = new Map(
-                  existingMessages.map((msg) => [msg.messageId, msg])
-                )
-
-                incomingMessages.forEach((msg) => {
-                  messageMap.set(msg.messageId, msg)
-                })
-
-                const allMessages = Array.from(messageMap.values())
-
-                const chat: Chat = {
-                  chatId: conversationId,
-                  participants,
-                  messages: allMessages,
+                    loading: false,
+                  }))
+                } catch (error) {
+                  console.error('Error processing messages snapshot:', error)
+                  set({
+                    loading: false,
+                  })
                 }
-
-                set((state) => ({
-                  messagesCache: {
-                    ...state.messagesCache,
-                    [conversationId]: chat,
-                  },
-                  currentChat:
-                    state.currentChat?.chatId === conversationId
-                      ? { ...chat, messages: [...allMessages] }
-                      : state.currentChat,
-                  loading: false,
-                }))
-              } catch (error) {
-                console.error('Error processing messages snapshot:', error)
-                set({
-                  loading: false,
-                })
+              },
+              (error) => {
+                console.error('Error in messages snapshot listener:', error)
+                set({ loading: false })
               }
-            },
-            (error) => {
-              console.error('Error in messages snapshot listener:', error)
-              set({ loading: false })
-            }
-          )
+            )
 
-          set((state) => ({
-            subscriptions: {
-              ...state.subscriptions,
-              [conversationId]: unsubscribeSnapshot,
-            },
-          }))
+            set((state) => ({
+              subscriptions: {
+                ...state.subscriptions,
+                [conversationId]: unsubscribeSnapshot,
+              },
+            }))
+          } finally {
+            pendingSubscriptions.delete(conversationId)
+          }
         },
 
         loadOlderMessages: async () => {
@@ -426,7 +436,6 @@ export const useChatStore = create<ChatState>()(
           set({
             subscriptions: {},
             conversationSubscriptions: {},
-            currentChat: null,
           })
         },
 
