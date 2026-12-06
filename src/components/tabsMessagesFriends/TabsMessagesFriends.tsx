@@ -1,36 +1,40 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useMatch } from 'react-router-dom'
 import { Box } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
 import theme from '../../styles/createTheme'
 import { useMatchesStore } from 'zustand/friendsStore'
+import { APP_ROUTES } from 'routes/appRoutes'
 
 export function TabsMessagesFriends() {
   const { classes } = useStyles()
   const location = useLocation()
   const { pathname } = location
+  const isMessagesActive = useMatch(`/${APP_ROUTES.messages}/*`) !== null
+  const isFriendsActive =
+    pathname === `/${APP_ROUTES.friends}` ||
+    pathname === `/${APP_ROUTES.swipes}`
   const { matches: friendsList } = useMatchesStore()
+
   return (
     <>
       <Box className={classes.tabsBlock}>
         <Link
-          to="/messages"
+          to={`/${APP_ROUTES.messages}`}
           style={{
-            color:
-              pathname === '/messages'
-                ? theme.palette.primary.dark
-                : theme.palette.text.primary,
+            color: isMessagesActive
+              ? theme.palette.primary.dark
+              : theme.palette.text.primary,
           }}
           className={classes.labelStyle}
         >
           Messages
         </Link>
         <Link
-          to="/friends"
+          to={`/${APP_ROUTES.friends}`}
           style={{
-            color:
-              pathname === '/friends' || pathname === '/swipes'
-                ? theme.palette.primary.dark
-                : theme.palette.text.primary,
+            color: isFriendsActive
+              ? theme.palette.primary.dark
+              : theme.palette.text.primary,
           }}
           className={classes.labelStyle}
         >
