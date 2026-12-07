@@ -7,6 +7,7 @@ import { useChatStore } from 'zustand/chatStore'
 import { useConversationsStore } from 'zustand/conversationsStore'
 import { UserProfile } from 'components/userProfile/UserProfile'
 import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useUserProfileStore } from 'zustand/userProfileStore'
 import { UserProfileData } from 'types/UserProfileData'
 import { MobileProfileDrawer } from 'common/components/MobileProfileDrawer'
@@ -14,23 +15,57 @@ import Loader from 'common/components/Loader'
 import { mapProfileToData } from 'utils/mapProfileToData'
 import { StartChatting } from 'components/chat/StartChatting'
 import { SwipesWithFilters } from 'components/swipes/SwipesWithFilters'
+import { APP_ROUTES } from 'routes/appRoutes'
 
-// Note: subscription to messages is now handled in the chatStore.setSelectedChatId function
 // Note: unsubscription on tab/app close is handled globally in chatStore.ts
 export default function MessagesPage() {
   const theme = useTheme()
   const { classes } = useStyles()
   const isMdUp = useMediaQuery(theme.breakpoints.up('md'))
+  const navigate = useNavigate()
+  const { chatId } = useParams<'chatId'>()
   const [friendsData, setFriendsData] = useState<UserProfileData | null>(null)
   const { fetchUserProfile } = useUserProfileStore()
 
-  const { selectedChatId, selectedProfile, setSelectedProfile } = useChatStore()
-  const { conversations, loading } = useConversationsStore()
-  const selectedChat = selectedChatId
-    ? conversations.find((conv) => conv.id === selectedChatId)
-    : null
+  const selectedProfile = useChatStore((state) => state.selectedProfile)
   const currentChat = useChatStore((state) => state.currentChat)
-  const isChatOpening = Boolean(selectedChatId && !selectedChat && currentChat)
+  const conversations = useConversationsStore((state) => state.conversations)
+  const isConversationsLoaded = useConversationsStore(
+    (state) => state.lastFetched !== null
+  )
+
+  const selectedChat = chatId
+    ? conversations.find((conv) => conv.conversationRef === chatId)
+    : undefined
+  const hasSelectedChat = Boolean(selectedChat)
+  const selectedFriendId = selectedChat?.id
+  const isChatOpening = Boolean(chatId) && !selectedChat
+
+  // A chat created a moment ago is in currentChat before it reaches the list
+  const isJustCreatedChat =
+    chatId !== undefined && currentChat?.chatId === chatId
+
+  useEffect(() => {
+    if (!chatId) {
+      useChatStore.getState().closeChat()
+      return
+    }
+    if (selectedFriendId) {
+      useChatStore.getState().openConversation(selectedFriendId, chatId)
+    }
+  }, [chatId, selectedFriendId])
+
+  useEffect(() => {
+    if (!chatId || !isConversationsLoaded) return
+    if (hasSelectedChat || isJustCreatedChat) return
+    navigate(`/${APP_ROUTES.messages}`, { replace: true })
+  }, [
+    chatId,
+    isConversationsLoaded,
+    hasSelectedChat,
+    isJustCreatedChat,
+    navigate,
+  ])
 
   useEffect(() => {
     if (!selectedProfile) {
@@ -57,14 +92,14 @@ export default function MessagesPage() {
 
   const handleCloseFriendProfile = () => {
     setFriendsData(null)
-    setSelectedProfile(null)
+    useChatStore.getState().setSelectedProfile(null)
   }
 
   return (
     <Grid item xs={12} className={classes.twoColumnLayoutWrapper}>
       <Box
         className={`${classes.twoColumnLayoutColLeft} ${
-          selectedChat || isChatOpening ? 'stopScrollHideOnMobile' : ''
+          chatId ? 'stopScrollHideOnMobile' : ''
         }`}
       >
         <TabsMessagesFriends />
@@ -72,6 +107,8 @@ export default function MessagesPage() {
       </Box>
       <Box className={classes.twoColumnLayoutColRight}>
         <Box className={classes.stickyRightCol}>
+          {isChatOpening && <Loader />}
+
           {isMdUp ? (
             // DESKTOP
             <>
@@ -90,7 +127,6 @@ export default function MessagesPage() {
             // MOBILE
             <>
               {selectedChat && <ChatContainer chat={selectedChat} />}
-              {isChatOpening && <Loader />}
 
               <MobileProfileDrawer
                 open={!!selectedProfile}
@@ -106,9 +142,9 @@ export default function MessagesPage() {
             </>
           )}
 
-          {!selectedChat && isMdUp && (
+          {!chatId && isMdUp && (
             <Box>
-              {conversations.length === 0 && !loading ? (
+              {conversations.length === 0 && isConversationsLoaded ? (
                 <SwipesWithFilters />
               ) : (
                 <StartChatting ctaText="Select a chat and start chatting!" />

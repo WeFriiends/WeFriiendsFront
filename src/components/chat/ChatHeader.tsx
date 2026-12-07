@@ -1,9 +1,14 @@
 import { Box, Typography, Avatar, IconButton } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ChatMenu } from './ChatMenu'
-import { UserChatProfile } from 'types/UserProfileData'
 import { useChatStore } from 'zustand/chatStore'
-import { UserProfileDataShort } from 'types/UserProfileData'
+import { isOpenedFromChatList } from 'utils/chatRouting'
+import { APP_ROUTES } from 'routes/appRoutes'
+import type {
+  UserChatProfile,
+  UserProfileDataShort,
+} from 'types/UserProfileData'
 
 interface ChatHeaderProps {
   chat: UserChatProfile
@@ -11,11 +16,15 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ chat }: ChatHeaderProps) {
   const { classes } = useStyles()
-  const { setSelectedChatId, setSelectedProfile } = useChatStore()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   function handleCloseChat() {
-    setSelectedChatId(null)
-    // We don't unsubscribe when closing chat, only when tab/app is closed
+    if (isOpenedFromChatList(location.state)) {
+      navigate(-1)
+      return
+    }
+    navigate(`/${APP_ROUTES.messages}`, { replace: true })
   }
 
   function handleOpenProfile() {
@@ -26,7 +35,7 @@ export function ChatHeader({ chat }: ChatHeaderProps) {
       photos: [chat.avatar],
     }
 
-    setSelectedProfile(profile)
+    useChatStore.getState().setSelectedProfile(profile)
   }
 
   return (

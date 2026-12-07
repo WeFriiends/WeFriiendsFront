@@ -1,9 +1,11 @@
-import React from 'react'
+import { useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { makeStyles } from 'tss-react/mui'
 import { Button, Menu, MenuItem } from '@mui/material'
-import { useMatchesStore } from 'zustand/friendsStore'
 import { useAuth0 } from '@auth0/auth0-react'
-import { useChatStore } from 'zustand/chatStore'
+import { useNavigate } from 'react-router-dom'
+import { APP_ROUTES } from 'routes/appRoutes'
+import { useMatchesStore } from 'zustand/friendsStore'
 import { useSnackbarStore } from 'zustand/snackbarStore'
 import { DeleteContactModal } from './DeleteContactModal'
 import { ReportDialog } from 'components/report/ReportDialog'
@@ -14,19 +16,18 @@ interface ChatMenuProps {
 
 export const ChatMenu = ({ id }: ChatMenuProps) => {
   const { classes } = useStyles()
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
-  const [isModalOpen, setIsModalOpen] = React.useState(false)
-  const [isDeleting, setIsDeleting] = React.useState(false)
+  const navigate = useNavigate()
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const open = Boolean(anchorEl)
 
-  const reportDialogRef = React.useRef<{ handleOpenReportDialog: () => void }>(
-    null
-  )
+  const reportDialogRef = useRef<{ handleOpenReportDialog: () => void }>(null)
 
   const { user } = useAuth0()
   const currentUserId = user?.sub
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget)
   }
 
@@ -50,7 +51,7 @@ export const ChatMenu = ({ id }: ChatMenuProps) => {
     try {
       if (!currentUserId) return
       await useMatchesStore.getState().removeFriend(id, currentUserId)
-      useChatStore.getState().setSelectedChatId(null)
+      navigate(`/${APP_ROUTES.messages}`, { replace: true })
     } catch (error) {
       console.error('Error deleting contact:', error)
       useSnackbarStore

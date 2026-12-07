@@ -3,26 +3,27 @@ import iconLightning from '../common/svg/IconLightning'
 import iconII from '../common/svg/IconII'
 import IconProfile from '../common/svg/IconProfile'
 import IconNearMe from '../common/svg/IconNearMe'
+import { APP_ROUTES } from 'routes/appRoutes'
 
 export const navMenu = [
   {
-    to: '/near-me',
+    to: `/${APP_ROUTES.nearMe}`,
     icon: IconNearMe,
   },
   {
-    to: '/who-liked-you',
+    to: `/${APP_ROUTES.whoLikedYou}`,
     icon: iconLightning,
   },
   {
-    to: '/swipes',
+    to: `/${APP_ROUTES.swipes}`,
     icon: iconII,
   },
   {
-    to: '/messages',
+    to: `/${APP_ROUTES.messages}`,
     icon: IconChat,
   },
   {
-    to: '/my-account',
+    to: `/${APP_ROUTES.myAccount}`,
     icon: IconProfile,
   },
 ]

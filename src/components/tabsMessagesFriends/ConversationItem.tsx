@@ -1,8 +1,9 @@
 import { Avatar, Box, Typography } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { Conversation } from 'types/Conversation'
-import { useChatStore } from 'zustand/chatStore'
 import { UnreadMessageIndicator } from './UnreadMessageIndicator'
+import { getChatPath, OPENED_FROM_CHAT_LIST } from 'utils/chatRouting'
 
 interface ConversationItemProps {
   conversation: Conversation
@@ -10,21 +11,22 @@ interface ConversationItemProps {
 
 export function ConversationItem({ conversation }: ConversationItemProps) {
   const { classes } = useStyles()
-  const { selectedChatId, setSelectedChatId } = useChatStore()
-
-  function handleClick() {
-    setSelectedChatId(conversation.id)
-  }
+  const location = useLocation()
+  const { chatId } = useParams<'chatId'>()
+  const isSelected = conversation.conversationRef === chatId
+  const isChatOpen = Boolean(chatId)
 
   return (
-    <button
-      key={conversation.id}
-      onClick={handleClick}
-      className={classes.button}
+    <Link
+      to={getChatPath(conversation.conversationRef)}
+      replace={isChatOpen}
+      state={isChatOpen ? location.state : OPENED_FROM_CHAT_LIST}
+      aria-current={isSelected ? 'page' : undefined}
+      className={classes.link}
     >
       <Box
         className={`${classes.conversationBlock} ${
-          selectedChatId === conversation.id ? classes.selected : ''
+          isSelected ? classes.selected : ''
         }`}
       >
         <Avatar src={conversation.avatar} sx={{ width: 66, height: 66 }} />
@@ -38,12 +40,16 @@ export function ConversationItem({ conversation }: ConversationItemProps) {
         </Box>
         {conversation.messageCount > 0 && <UnreadMessageIndicator />}
       </Box>
-    </button>
+    </Link>
   )
 }
 
 const useStyles = makeStyles()((theme) => ({
-  button: { border: 'none', background: 'none', width: '100%', padding: 0 },
+  link: {
+    display: 'block',
+    textDecoration: 'none',
+    color: 'inherit',
+  },
   conversationBlock: {
     display: 'grid',
     gridTemplateColumns: '66px 1fr 30px',

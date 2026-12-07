@@ -10,6 +10,7 @@ export const APP_ROUTES = {
   friends: 'friends',
   swipes: 'swipes',
   messages: 'messages',
+  messagesChat: 'messages/:chatId?',
   whoLikedYou: 'who-liked-you',
   nearMe: 'near-me',
   myAccount: 'my-account',

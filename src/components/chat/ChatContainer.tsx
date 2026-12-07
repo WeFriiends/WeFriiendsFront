@@ -15,8 +15,15 @@ interface ChatContainerProps {
 
 export function ChatContainer({ chat }: ChatContainerProps) {
   const { classes } = useStyles()
-  const { currentChat, loading } = useChatStore()
-  const chatData = currentChat || { chatId: '', participants: [], messages: [] }
+  const currentChat = useChatStore((state) => state.currentChat)
+  const isLoaded = useChatStore(
+    (state) => chat.conversationRef in state.messagesCache
+  )
+  const chatData =
+    currentChat?.chatId === chat.conversationRef
+      ? currentChat
+      : { chatId: chat.conversationRef, participants: [], messages: [] }
+  const showStartChatting = isLoaded && chatData.messages.length === 0
 
   // Reset the conversation-level unread indicator (envelope + header dot)
   // whenever this chat is open and the last message came from the other user.
@@ -35,7 +42,7 @@ export function ChatContainer({ chat }: ChatContainerProps) {
       <ChatHeader chat={chat} />
       <Box className={classes.innerContainer}>
         <>
-          {chatData.messages.length === 0 && !loading && (
+          {showStartChatting && (
             <StartChatting
               titleText="Connect with others by sharing your thoughts or experiences."
               ctaText="Start chatting now!"

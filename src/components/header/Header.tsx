@@ -1,25 +1,20 @@
-import { useLocation } from 'react-router-dom'
+import { useMatch } from 'react-router-dom'
 import { Box } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
 import { NavBar } from '../navBar/NavBar'
 import { UserProfileLink } from '../../common/components/UserProfileLink'
 import { LogoLink } from 'common/components/LogoLink'
-import { useChatStore } from 'zustand/chatStore'
 import { APP_ROUTES } from 'routes/appRoutes'
 
 export function Header() {
   const { classes } = useStyles()
-  const location = useLocation()
-  const isChatOpen = useChatStore((state) => !!state.selectedChatId)
-  // selectedChatId survives leaving the page, so the route check keeps the tab bar on other pages
-  const hideOnMobile =
-    isChatOpen && location.pathname === `/${APP_ROUTES.messages}`
+  const isChatOpen = useMatch(`/${APP_ROUTES.messages}/:chatId`) !== null
 
   return (
     <Box
       component="header"
       className={`${classes.header} ${
-        hideOnMobile ? classes.hiddenOnMobile : ''
+        isChatOpen ? classes.hiddenOnMobile : ''
       }`}
     >
       <LogoLink />

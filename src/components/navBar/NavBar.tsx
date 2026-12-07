@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { matchPath, useLocation } from 'react-router-dom'
 import { BottomNavigation } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
 import { NavigationLink } from './NavigationLink'
@@ -20,7 +20,9 @@ export function NavBar() {
           key={to}
           to={to}
           icon={icon}
-          isActive={location.pathname === to}
+          isActive={
+            matchPath({ path: to, end: false }, location.pathname) !== null
+          }
           showBadge={to === `/${APP_ROUTES.messages}` && hasUnreadMessages}
         />
       ))}
