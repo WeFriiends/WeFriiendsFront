@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProfileStore } from '../../zustand/store'
+import { APP_ROUTES } from 'routes/appRoutes'
 
 const GenderRedirectGuard = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate()
@@ -8,7 +9,7 @@ const GenderRedirectGuard = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (gender === 'male') {
-      navigate('/no-friends-in-your-area')
+      navigate(APP_ROUTES.noFriendsInYourArea)
     }
   }, [gender, navigate])
 

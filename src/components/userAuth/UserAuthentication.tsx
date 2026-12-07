@@ -13,6 +13,7 @@ import {
   clearSessionStorage,
   getItemFromSessionStorage,
 } from 'utils/sessionStorage'
+import { APP_ROUTES } from 'routes/appRoutes'
 
 const UserAuthentication = () => {
   const { classes } = useStyles()
@@ -32,7 +33,7 @@ const UserAuthentication = () => {
   useEffect(() => {
     if (isAuthenticated) {
       // when app is opened and it`s already authenticated
-      navigate('/callback')
+      navigate(APP_ROUTES.callback)
     }
   }, [isAuthenticated, navigate])
 
@@ -43,7 +44,7 @@ const UserAuthentication = () => {
   const handleLogin = async () => {
     await loginWithRedirect({
       appState: {
-        returnTo: 'callback',
+        returnTo: APP_ROUTES.callback,
       },
       authorizationParams: {
         screen_hint: 'login',
@@ -54,7 +55,7 @@ const UserAuthentication = () => {
   const handleSignUp = async () => {
     await loginWithRedirect({
       appState: {
-        returnTo: 'callback',
+        returnTo: APP_ROUTES.callback,
       },
       authorizationParams: {
         screen_hint: 'signup',

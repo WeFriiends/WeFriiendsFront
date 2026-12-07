@@ -1,7 +1,7 @@
 import { APP_ROUTES } from 'routes/appRoutes'
 
 export function getChatPath(conversationRef: string): string {
-  return `/${APP_ROUTES.messages}/${encodeURIComponent(conversationRef)}`
+  return `${APP_ROUTES.messages}/${encodeURIComponent(conversationRef)}`
 }
 
 export const OPENED_FROM_CHAT_LIST = { fromChatList: true } as const

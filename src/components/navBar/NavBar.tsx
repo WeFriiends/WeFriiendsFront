@@ -23,7 +23,7 @@ export function NavBar() {
           isActive={
             matchPath({ path: to, end: false }, location.pathname) !== null
           }
-          showBadge={to === `/${APP_ROUTES.messages}` && hasUnreadMessages}
+          showBadge={to === APP_ROUTES.messages && hasUnreadMessages}
         />
       ))}
     </BottomNavigation>

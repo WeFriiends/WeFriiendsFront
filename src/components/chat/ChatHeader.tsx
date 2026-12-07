@@ -24,7 +24,7 @@ export function ChatHeader({ chat }: ChatHeaderProps) {
       navigate(-1)
       return
     }
-    navigate(`/${APP_ROUTES.messages}`, { replace: true })
+    navigate(APP_ROUTES.messages, { replace: true })
   }
 
   function handleOpenProfile() {

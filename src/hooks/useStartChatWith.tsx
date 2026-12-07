@@ -14,7 +14,7 @@ export function useStartChatWith() {
     const currentUserId = user?.sub
     if (!currentUserId || !id) {
       console.error('Missing user IDs for chat:', { currentUserId, id })
-      navigate(`/${APP_ROUTES.messages}`)
+      navigate(APP_ROUTES.messages)
       return
     }
 
@@ -30,7 +30,7 @@ export function useStartChatWith() {
       useSnackbarStore
         .getState()
         .showSnackbar('Could not open the chat. Please try again.', 'error')
-      navigate(`/${APP_ROUTES.messages}`)
+      navigate(APP_ROUTES.messages)
     }
   }
 }

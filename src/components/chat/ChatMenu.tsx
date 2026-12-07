@@ -51,7 +51,7 @@ export const ChatMenu = ({ id }: ChatMenuProps) => {
     try {
       if (!currentUserId) return
       await useMatchesStore.getState().removeFriend(id, currentUserId)
-      navigate(`/${APP_ROUTES.messages}`, { replace: true })
+      navigate(APP_ROUTES.messages, { replace: true })
     } catch (error) {
       console.error('Error deleting contact:', error)
       useSnackbarStore
