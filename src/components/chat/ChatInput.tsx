@@ -98,7 +98,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   textArea: {
     fontFamily: 'Inter',
-    fontSize: 20,
+    fontSize: 14,
     lineHeight: 1.4,
     fontWeight: 400,
     padding: 10,
@@ -111,9 +111,6 @@ const useStyles = makeStyles()((theme) => ({
     '&::placeholder': {
       color: theme.customPalette.colorPlaceholderText,
       opacity: 1,
-    },
-    [theme.breakpoints.up('sm')]: {
-      fontSize: 14,
     },
     [theme.breakpoints.up('md')]: {
       padding: 11,
