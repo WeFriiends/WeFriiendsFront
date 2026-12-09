@@ -3,13 +3,14 @@ import { makeStyles } from 'tss-react/mui'
 import theme from './../styles/createTheme'
 import Logo from 'components/logo/Logo'
 import { useNavigate } from 'react-router-dom'
+import { APP_ROUTES } from 'routes/appRoutes'
 
 const EmailAlreadyConfirmed = () => {
   const { classes } = useStyles()
   const navigate = useNavigate()
 
   const handleGoToHomePage = () => {
-    navigate('/')
+    navigate(APP_ROUTES.home)
   }
   return (
     <Box className={classes.mainBox}>

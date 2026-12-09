@@ -9,17 +9,16 @@ export function TabsMessagesFriends() {
   const { classes } = useStyles()
   const location = useLocation()
   const { pathname } = location
-  const isMessagesActive = useMatch(`/${APP_ROUTES.messages}/*`) !== null
+  const isMessagesActive = useMatch(`${APP_ROUTES.messages}/*`) !== null
   const isFriendsActive =
-    pathname === `/${APP_ROUTES.friends}` ||
-    pathname === `/${APP_ROUTES.swipes}`
+    pathname === APP_ROUTES.friends || pathname === APP_ROUTES.swipes
   const { matches: friendsList } = useMatchesStore()
 
   return (
     <>
       <Box className={classes.tabsBlock}>
         <Link
-          to={`/${APP_ROUTES.messages}`}
+          to={APP_ROUTES.messages}
           style={{
             color: isMessagesActive
               ? theme.palette.primary.dark
@@ -30,7 +29,7 @@ export function TabsMessagesFriends() {
           Messages
         </Link>
         <Link
-          to={`/${APP_ROUTES.friends}`}
+          to={APP_ROUTES.friends}
           style={{
             color: isFriendsActive
               ? theme.palette.primary.dark

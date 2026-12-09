@@ -58,7 +58,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (!chatId || !isConversationsLoaded) return
     if (hasSelectedChat || isJustCreatedChat) return
-    navigate(`/${APP_ROUTES.messages}`, { replace: true })
+    navigate(APP_ROUTES.messages, { replace: true })
   }, [
     chatId,
     isConversationsLoaded,

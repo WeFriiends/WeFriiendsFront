@@ -8,7 +8,7 @@ import { APP_ROUTES } from 'routes/appRoutes'
 
 export function Header() {
   const { classes } = useStyles()
-  const isChatOpen = useMatch(`/${APP_ROUTES.messages}/:chatId`) !== null
+  const isChatOpen = useMatch(`${APP_ROUTES.messages}/:chatId`) !== null
 
   return (
     <Box

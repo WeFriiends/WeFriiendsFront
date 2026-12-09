@@ -218,7 +218,7 @@ const ProfileCarousel = () => {
       clearSessionStorage(Object.values(REGISTRATION_STORAGE_KEYS))
       clearTempPhotos()
 
-      window.location.href = `/${APP_ROUTES.swipes}`
+      window.location.href = APP_ROUTES.swipes
     } catch (error) {
       console.error('Profile creation error:', error)
       setIsCreating(false)

@@ -5,8 +5,6 @@ import { useProfileStore } from 'zustand/store'
 import { DEFAULT_PROFILE_PHOTO } from 'data/constants'
 import { APP_ROUTES } from 'routes/appRoutes'
 
-const MY_ACCOUNT_PATH = `/${APP_ROUTES.myAccount}`
-
 export function UserProfileLink() {
   const { pathname } = useLocation()
   const { classes, cx } = useStyles()
@@ -18,11 +16,11 @@ export function UserProfileLink() {
     <Button
       variant="text"
       component={Link}
-      to={MY_ACCOUNT_PATH}
+      to={APP_ROUTES.myAccount}
       disableRipple
       className={cx(
         classes.userDetails,
-        pathname === MY_ACCOUNT_PATH && classes.userDetailsActive
+        pathname === APP_ROUTES.myAccount && classes.userDetailsActive
       )}
     >
       <Avatar src={avatarSrc} sx={{ width: 60, height: 60 }} />

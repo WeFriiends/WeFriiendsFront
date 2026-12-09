@@ -7,23 +7,23 @@ import { APP_ROUTES } from 'routes/appRoutes'
 
 export const navMenu = [
   {
-    to: `/${APP_ROUTES.nearMe}`,
+    to: APP_ROUTES.nearMe,
     icon: IconNearMe,
   },
   {
-    to: `/${APP_ROUTES.whoLikedYou}`,
+    to: APP_ROUTES.whoLikedYou,
     icon: iconLightning,
   },
   {
-    to: `/${APP_ROUTES.swipes}`,
+    to: APP_ROUTES.swipes,
     icon: iconII,
   },
   {
-    to: `/${APP_ROUTES.messages}`,
+    to: APP_ROUTES.messages,
     icon: IconChat,
   },
   {
-    to: `/${APP_ROUTES.myAccount}`,
+    to: APP_ROUTES.myAccount,
     icon: IconProfile,
   },
 ]
