@@ -3,6 +3,7 @@ import Loader from 'common/components/Loader'
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { APP_ROUTES } from 'routes/appRoutes'
+import { parseUnverifiedEmailError } from 'utils/emailVerification'
 import { useProfileStore } from '../zustand/store'
 
 const AuthCallbackPage = () => {
@@ -36,17 +37,18 @@ const AuthCallbackPage = () => {
     const processCallback = async () => {
       try {
         const { message, errorDescription, code, state } = urlSearchParams()
+        const unverifiedEmailError = parseUnverifiedEmailError(errorDescription)
 
         if (message?.includes('Your email was verified')) {
           navigate(APP_ROUTES.emailConfirmed)
         } else if (message?.includes('This URL can be used only once')) {
           navigate(APP_ROUTES.emailAlreadyConfirmed)
-        } else if (
-          errorDescription?.includes(
-            'Please verify your email before logging in'
-          )
-        ) {
-          navigate(APP_ROUTES.accountCreated)
+        } else if (unverifiedEmailError) {
+          // replace: the callback URL carries the email and must not stay in history
+          navigate(APP_ROUTES.accountCreated, {
+            replace: true,
+            state: { email: unverifiedEmailError.email },
+          })
         } else if (code && state) {
           await handleRedirectCallback()
         } else {
