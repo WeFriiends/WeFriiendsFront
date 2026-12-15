@@ -1,27 +1,58 @@
 import { Box, Typography } from '@mui/material'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { makeStyles } from 'tss-react/mui'
-import theme from '../styles/createTheme'
+import ArrowBackButton from 'common/components/ArrowBackButton'
 import Logo from 'components/logo/Logo'
+import { APP_ROUTES } from 'routes/appRoutes'
+import theme from 'styles/createTheme'
+import { getUnverifiedEmailFromState } from 'utils/emailVerification'
 
 const AccountConfirmationMessage = () => {
   const { classes } = useStyles()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const email = getUnverifiedEmailFromState(location.state)
+
+  // Not history back: the previous entry is the Auth0 login page with a finished transaction.
+  const handleBack = () => navigate(APP_ROUTES.home, { replace: true })
 
   return (
     <Box className={classes.mainBox}>
       <Logo />
-      <Box className={classes.textBox}>
-        <Typography className={classes.title}>Just one more step!</Typography>
-        <Box mb={5} mt={10}>
-          <Typography sx={{ fontSize: 18, lineHeight: '22px' }}>
-            We’ve sent an e-mail <br /> to confirm your account
+      <ArrowBackButton
+        stepBackHandler={handleBack}
+        className={classes.backButton}
+      />
+      <Typography variant="h1" className={classes.title}>
+        Just one more step!
+      </Typography>
+
+      {email ? (
+        <>
+          <Typography className={`${classes.text} ${classes.message}`}>
+            We’ve sent an email to
           </Typography>
-        </Box>
-        <Box>
-          <Typography sx={{ fontSize: 18, lineHeight: '22px' }}>
-            Please, check your inbox.
+          <Typography className={`${classes.text} ${classes.email}`}>
+            {email}
           </Typography>
-        </Box>
-      </Box>
+          <Typography className={`${classes.text} ${classes.paragraph}`}>
+            to confirm your account.
+            <br /> Please check your inbox.
+          </Typography>
+        </>
+      ) : (
+        <Typography className={`${classes.text} ${classes.message}`}>
+          We’ve sent an email to confirm your account. <br /> Please check your
+          inbox.
+        </Typography>
+      )}
+
+      <Typography variant="h3" component="h2" className={classes.subtitle}>
+        Didn’t get the email?
+      </Typography>
+      <Typography className={classes.text}>
+        Check your spam folder or wait a little longer.
+      </Typography>
     </Box>
   )
 }
@@ -33,19 +64,36 @@ const useStyles = makeStyles()({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    paddingTop: 200,
-  },
-  textBox: {
-    paddingTop: 80,
+    padding: '200px 20px 50px',
     textAlign: 'center',
-    color: theme.palette.text.primary,
+  },
+  backButton: {
+    '&&': {
+      marginBottom: 19,
+    },
   },
   title: {
-    fontSize: 32,
-    fontWeight: 600,
     lineHeight: '40px',
-    paddingTop: 80,
-    color: theme.palette.primary.main,
-    textAlign: 'center',
+  },
+  text: {
+    fontSize: 18,
+    lineHeight: '22px',
+    color: theme.palette.text.primary,
+  },
+  message: {
+    marginTop: 48,
+  },
+  email: {
+    color: theme.palette.primary.light,
+    overflowWrap: 'anywhere',
+  },
+  paragraph: {
+    marginTop: 22,
+  },
+  subtitle: {
+    fontSize: 22,
+    lineHeight: '28px',
+    marginTop: 78,
+    marginBottom: 12,
   },
 })
