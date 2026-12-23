@@ -26,6 +26,8 @@ import NoticeNoUsers from 'components/noticeNoData/NoticeNoUsers'
 import Layout from 'components/layout/Layout'
 import NearMePage from 'pages/NearMePage'
 import { NotFoundPage } from 'pages/NotFoundPage'
+import PrivacyPolicyPage from 'pages/PrivacyPolicyPage'
+import TermsOfUsePage from 'pages/TermsOfUsePage'
 
 const Loadable =
   (Component: ComponentType) => (props: JSX.IntrinsicAttributes) =>
@@ -51,6 +53,8 @@ const routes: RouteObject[] = [
     path: APP_ROUTES.emailAlreadyConfirmed,
     element: <EmailAlreadyConfirmed />,
   },
+  { path: APP_ROUTES.privacy, element: <PrivacyPolicyPage /> },
+  { path: APP_ROUTES.terms, element: <TermsOfUsePage /> },
   {
     path: APP_ROUTES.fillProfile,
     element: <AuthGuard component={FirstProfile} />,

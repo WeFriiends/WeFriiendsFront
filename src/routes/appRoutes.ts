@@ -15,5 +15,7 @@ export const APP_ROUTES = {
   nearMe: '/near-me',
   myAccount: '/my-account',
   logout: '/logout',
+  privacy: '/privacy',
+  terms: '/terms',
   notFound: '*',
 } as const
