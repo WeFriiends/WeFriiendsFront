@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { Typography, Link, Button } from '@mui/material'
-import IconNewTab from '../../common/svg/IconNewTab'
+import { Link as RouterLink } from 'react-router-dom'
 import { makeStyles } from 'tss-react/mui'
+import { APP_ROUTES } from 'routes/appRoutes'
 import theme from '../../styles/createTheme'
 import { useAuth0 } from '@auth0/auth0-react'
 import { useProfileStore } from '../../zustand/store'
@@ -30,30 +31,15 @@ const HelpAndSupport: React.FC = () => {
   }
 
   const linksSecurityTips = [
-    {
-      text: 'Rules of community',
-      href: 'https://wefriiends.com/documents/privacy.html',
-    },
-    {
-      text: 'Security tips',
-      href: 'https://wefriiends.com/documents/privacy.html',
-    },
+    { text: 'Rules of community', to: APP_ROUTES.privacy },
+    { text: 'Security tips', to: APP_ROUTES.privacy },
   ]
 
   const linksLegalData = [
-    {
-      text: 'Privacy settings',
-      href: 'https://wefriiends.com/documents/privacy.html',
-    },
-    { text: 'Cookies', href: 'https://wefriiends.com/documents/privacy.html' },
-    {
-      text: 'Privacy policy',
-      href: 'https://wefriiends.com/documents/privacy.html',
-    },
-    {
-      text: 'Terms of use',
-      href: 'https://wefriiends.com/documents/terms.html',
-    },
+    { text: 'Privacy settings', to: APP_ROUTES.privacy },
+    { text: 'Cookies', to: APP_ROUTES.privacy },
+    { text: 'Privacy policy', to: APP_ROUTES.privacy },
+    { text: 'Terms of use', to: APP_ROUTES.terms },
   ]
 
   return (
@@ -66,16 +52,14 @@ const HelpAndSupport: React.FC = () => {
         Security tips
       </Typography>
       <Typography variant="body2" className={classes.description}>
-        {linksSecurityTips.map(({ text, href }) => (
+        {linksSecurityTips.map(({ text, to }) => (
           <Link
             key={text}
+            component={RouterLink}
             className={classes.linkGrey}
-            href={href}
-            target="_blank"
-            rel="noopener"
+            to={to}
           >
             {text}
-            <IconNewTab />
           </Link>
         ))}
       </Typography>
@@ -84,16 +68,14 @@ const HelpAndSupport: React.FC = () => {
         Legal data
       </Typography>
       <Typography variant="body2" className={classes.description}>
-        {linksLegalData.map(({ text, href }) => (
+        {linksLegalData.map(({ text, to }) => (
           <Link
             key={text}
+            component={RouterLink}
             className={classes.linkGrey}
-            href={href}
-            target="_blank"
-            rel="noopener"
+            to={to}
           >
             {text}
-            <IconNewTab />
           </Link>
         ))}
       </Typography>
@@ -162,15 +144,11 @@ const useStyles = makeStyles()({
     lineHeight: '22px',
     color: theme.customPalette.colorActiveGrey,
     textDecoration: 'none',
-    display: 'flex',
-    maxWidth: '190px',
-    justifyContent: 'space-between',
+    display: 'block',
+    width: 'fit-content',
     marginBottom: 5,
     '&:hover': {
       fontWeight: 600,
-      '& svg path': {
-        fill: theme.palette.primary.main,
-      },
     },
   },
   linkOrange: {
